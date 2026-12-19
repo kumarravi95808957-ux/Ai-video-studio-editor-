@@ -34,28 +34,24 @@ jobs:
             PROJECT_DIR="."
           elif [ -f "AI-Video-Studio/settings.gradle.kts" ]; then
             PROJECT_DIR="AI-Video-Studio"
-          elif [ -f "AI-Video-Studio-GitHub-Ready.zip" ]; then
-            echo "Extracting AI-Video-Studio-GitHub-Ready.zip..."
-            mkdir -p extracted_project
-            unzip -q -o "AI-Video-Studio-GitHub-Ready.zip" -d extracted_project
-            if [ -f "extracted_project/settings.gradle.kts" ]; then
-              PROJECT_DIR="extracted_project"
-            elif [ -f "extracted_project/AI-Video-Studio/settings.gradle.kts" ]; then
-              PROJECT_DIR="extracted_project/AI-Video-Studio"
-            fi
-          elif [ -f "AI-Video-Studio-Complete.zip" ]; then
-            echo "Extracting AI-Video-Studio-Complete.zip..."
-            mkdir -p extracted_project
-            unzip -q -o "AI-Video-Studio-Complete.zip" -d extracted_project
-            if [ -f "extracted_project/AI-Video-Studio/settings.gradle.kts" ]; then
-              PROJECT_DIR="extracted_project/AI-Video-Studio"
-            elif [ -f "extracted_project/settings.gradle.kts" ]; then
-              PROJECT_DIR="extracted_project"
-            fi
+          else
+            for f in *.zip; do
+              if [ -f "$f" ]; then
+                echo "Extracting $f..."
+                mkdir -p extracted_project
+                unzip -q -o "$f" -d extracted_project
+                if [ -f "extracted_project/settings.gradle.kts" ]; then
+                  PROJECT_DIR="extracted_project"
+                elif [ -f "extracted_project/AI-Video-Studio/settings.gradle.kts" ]; then
+                  PROJECT_DIR="extracted_project/AI-Video-Studio"
+                fi
+                break
+              fi
+            done
           fi
 
           if [ -z "$PROJECT_DIR" ]; then
-            echo "::error::Could not find AI-Video-Studio-GitHub-Ready.zip or settings.gradle.kts in repository root."
+            echo "::error::Could not find any project ZIP or settings.gradle.kts in repository root."
             ls -la
             exit 1
           fi
